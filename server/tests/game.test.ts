@@ -65,13 +65,13 @@ describe('Game Rules & Round Flow', () => {
     expect(p2State?.current_song?.uploader_nickname).toBeUndefined();
   });
 
-  it('prevents the song uploader from voting on their own song', () => {
-    const { room, sessionToken: hostToken } = ctx.roomService.createRoom('Host', 30, 3);
+  it('allows the song uploader to vote on their own song and rejects duplicate votes', () => {
+    const { room, host, sessionToken: hostToken } = ctx.roomService.createRoom('Host', 30, 3);
     const p2 = ctx.roomService.joinRoom(room.code, 'Player2');
     const p3 = ctx.roomService.joinRoom(room.code, 'Player3');
 
     // Upload songs
-    const s1 = ctx.songService.saveSongFile(hostToken, Buffer.from('mp3'), 'host_song.mp3', 'audio/mpeg', 30);
+    ctx.songService.saveSongFile(hostToken, Buffer.from('mp3'), 'host_song.mp3', 'audio/mpeg', 30);
     ctx.songService.saveSongFile(p2.sessionToken, Buffer.from('mp3'), 'p2_song.mp3', 'audio/mpeg', 30);
     ctx.songService.saveSongFile(p3.sessionToken, Buffer.from('mp3'), 'p3_song.mp3', 'audio/mpeg', 30);
 
@@ -83,16 +83,21 @@ describe('Game Rules & Round Flow', () => {
     ctx.gameService.transitionToVoting(room.code, round.id);
 
     const song = ctx.songRepo.getSongById(round.song_id)!;
-    const uploaderToken = song.uploader_player_id === p2.player.id
+    const uploaderId = song.uploader_player_id;
+    const uploaderToken = uploaderId === p2.player.id
       ? p2.sessionToken
-      : song.uploader_player_id === p3.player.id
+      : uploaderId === p3.player.id
       ? p3.sessionToken
       : hostToken;
 
-    // Uploader tries to vote
-    const voteRes = ctx.gameService.submitVote(uploaderToken, round.id, p2.player.id);
-    expect(voteRes.success).toBe(false);
-    expect(voteRes.error).toMatch(/cannot vote on your own song/);
+    // Uploader can vote on their own song (e.g. voting for themselves)
+    const voteRes = ctx.gameService.submitVote(uploaderToken, round.id, uploaderId);
+    expect(voteRes.success).toBe(true);
+
+    // Duplicate vote from uploader is still rejected
+    const dupVoteRes = ctx.gameService.submitVote(uploaderToken, round.id, host.id);
+    expect(dupVoteRes.success).toBe(false);
+    expect(dupVoteRes.error).toMatch(/already voted/);
   });
 
   it('allows only one vote per eligible player and rejects duplicate votes', () => {

@@ -8,15 +8,18 @@ interface AudioPlayerProps {
   playbackStartTime: number | null;
   phaseEndsAt: number | null;
   durationSeconds: number;
+  isMySong?: boolean;
 }
 
 export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   songId,
   playbackStartTime,
   phaseEndsAt,
-  durationSeconds
+  durationSeconds,
+  isMySong
 }) => {
-  const { currentRoom, sessionToken, audioUnlocked, handleUnlockAudio } = useGame();
+  const { currentRoom, sessionToken, gameState, audioUnlocked, handleUnlockAudio } = useGame();
+  const isUploader = isMySong ?? Boolean(gameState?.is_my_song);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -352,7 +355,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
           <div>
             <h4 style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.01em' }}>
-              {isPlaying ? 'Now Playing' : 'Synchronizing Audio...'}
+              {isUploader ? 'Your music is playing' : 'Music is playing'}
             </h4>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.2rem' }}>
               <span

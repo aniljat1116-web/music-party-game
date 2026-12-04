@@ -177,6 +177,16 @@ export const GameScreen: React.FC = () => {
                 </div>
 
                 <Disc3 size={46} color="#ef4444" style={{ animation: 'spin 3s linear infinite', marginBottom: '1rem' }} />
+                <div
+                  style={{
+                    fontSize: '1.1rem',
+                    fontWeight: 700,
+                    color: gameState.is_my_song ? 'var(--primary)' : 'var(--cyan)',
+                    marginBottom: '0.35rem'
+                  }}
+                >
+                  {gameState.is_my_song ? 'Your music is playing' : 'Music is playing'}
+                </div>
                 <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem' }}>
                   {isGuessMode ? 'Identify the Track!' : 'Who Added This Song?'}
                 </h3>
@@ -194,6 +204,7 @@ export const GameScreen: React.FC = () => {
                 playbackStartTime={gameState.playback_start_time}
                 phaseEndsAt={gameState.phase_ends_at}
                 durationSeconds={currentSong.duration_seconds}
+                isMySong={Boolean(gameState.is_my_song)}
               />
               <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
                 <Disc3 size={46} color="var(--cyan)" style={{ animation: 'spin 3s linear infinite', marginBottom: '1rem' }} />

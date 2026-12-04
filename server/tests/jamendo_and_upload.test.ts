@@ -330,8 +330,10 @@ describe('Jamendo Music Search & Manual Upload Integration', () => {
       ctx.gameService.submitVote(p2.sessionToken, round.id, host.id);
       // Player 3 skips vote
       ctx.gameService.skipVote(p3.sessionToken, round.id);
+      // Host (uploader) also votes on their own track
+      ctx.gameService.submitVote(hostToken, round.id, host.id);
 
-      // Round automatically reveals!
+      // Round automatically reveals once all 3 eligible players have voted/skipped!
       const current = ctx.gameRepo.getRoundById(round.id)!;
       expect(current.phase).toBe('revealed');
 

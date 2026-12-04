@@ -288,11 +288,6 @@ export class GameService {
     const song = this.songRepo.getSongById(round.song_id);
     if (!song) return { success: false, error: 'Song not found.' };
 
-    // Uploader cannot vote on their own song
-    if (player.id === song.uploader_player_id) {
-      return { success: false, error: 'You cannot vote on your own song!' };
-    }
-
     // Target must exist in the same room
     const target = this.playerRepo.getPlayerById(votedPlayerId);
     if (!target || target.room_code !== round.room_code) {
@@ -396,8 +391,9 @@ export class GameService {
     const song = this.songRepo.getSongById(round.song_id);
     if (!song) return { success: false, error: 'Song not found.' };
 
-    // Uploader is not an eligible voter
-    if (player.id === song.uploader_player_id) {
+    const room = this.roomRepo.getRoomByCode(round.room_code);
+    // In Guess the Song mode, uploader already knows the track and is not an eligible guesser
+    if (room?.game_mode === 'guess_song' && player.id === song.uploader_player_id) {
       return { success: false, error: 'You are the uploader of this track.' };
     }
 
@@ -426,9 +422,11 @@ export class GameService {
   checkEarlyReveal(round: Round, uploaderPlayerId: string): void {
     if (round.phase !== 'voting') return;
 
+    const room = this.roomRepo.getRoomByCode(round.room_code);
+    const isGuessMode = room?.game_mode === 'guess_song';
     const allPlayers = this.playerRepo.getPlayersInRoom(round.room_code);
     const eligibleVoters = allPlayers.filter(
-      (p) => p.connected === 1 && p.id !== uploaderPlayerId
+      (p) => p.connected === 1 && (!isGuessMode || p.id !== uploaderPlayerId)
     );
     const votesCount = this.gameRepo.getVotesCountForRound(round.id);
 
@@ -675,9 +673,10 @@ export class GameService {
 
     const votesCount = this.gameRepo.getVotesCountForRound(currentRound.id);
     const allPlayers = this.playerRepo.getPlayersInRoom(room.code);
+    const isGuessMode = gameMode === 'guess_song';
     const eligibleVotersCount = currentSong
-      ? allPlayers.filter((p) => p.connected === 1 && p.id !== currentSong.uploader_player_id).length
-      : allPlayers.length;
+      ? allPlayers.filter((p) => p.connected === 1 && (!isGuessMode || p.id !== currentSong.uploader_player_id)).length
+      : allPlayers.filter((p) => p.connected === 1).length;
 
     // Discussion skip counts
     const connectedPlayers = allPlayers.filter((p) => p.connected === 1);

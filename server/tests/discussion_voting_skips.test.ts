@@ -168,16 +168,11 @@ describe('5-Minute Timers & Skip Mechanics', () => {
     ctx.gameService.transitionToDiscussion(room.code, round.id);
     ctx.gameService.transitionToVoting(room.code, round.id);
 
-    // Host cannot vote or skip on their own song
-    const hostSkip = ctx.gameService.skipVote(hostToken, round.id);
-    expect(hostSkip.success).toBe(false);
-    expect(hostSkip.error).toMatch(/uploader/i);
-
     // Player 2 submits a normal vote
     const voteRes = ctx.gameService.submitVote(p2.sessionToken, round.id, host.id);
     expect(voteRes.success).toBe(true);
 
-    // Voting is still active (1 of 2 eligible players completed)
+    // Voting is still active (1 of 3 eligible players completed)
     let current = ctx.gameRepo.getRoundById(round.id)!;
     expect(current.phase).toBe('voting');
 
@@ -185,16 +180,24 @@ describe('5-Minute Timers & Skip Mechanics', () => {
     const p3SkipRes = ctx.gameService.skipVote(p3.sessionToken, round.id);
     expect(p3SkipRes.success).toBe(true);
 
-    // All eligible voters (Player 2 and Player 3) have completed -> immediate reveal!
+    // Voting is still active (2 of 3 eligible players completed; uploader Host can still vote/skip)
+    current = ctx.gameRepo.getRoundById(round.id)!;
+    expect(current.phase).toBe('voting');
+
+    // Host (uploader) skips voting -> 3 of 3 eligible voters completed -> immediate reveal!
+    const hostSkip = ctx.gameService.skipVote(hostToken, round.id);
+    expect(hostSkip.success).toBe(true);
+
+    // All eligible voters (Host, Player 2, and Player 3) have completed -> immediate reveal!
     current = ctx.gameRepo.getRoundById(round.id)!;
     expect(current.phase).toBe('revealed');
 
-    // Check round results: Host is uploader, Player 2 got +1 pt, Player 3 got +0 pt (abstained)
+    // Check round results: Host is uploader, Player 2 got +1 pt, Player 3 & Host got +0 pt (abstained)
     const hostState = ctx.gameService.getGameStateForPlayer(hostToken);
     expect(hostState?.phase).toBe('revealed');
     const votes = hostState?.round_result?.votes;
     expect(votes).toBeDefined();
-    expect(votes?.length).toBe(2);
+    expect(votes?.length).toBe(3);
 
     const p2Vote = votes?.find((v) => v.voter_id === p2.player.id);
     expect(p2Vote?.is_correct).toBe(true);

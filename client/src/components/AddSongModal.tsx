@@ -664,13 +664,13 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({
                     <Download size={18} /> Download Video
                   </h4>
                   <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                    Use the external video tool to convert and download any YouTube video to an audio MP3 file. Once downloaded, you can upload it directly into this room using the <strong>Upload Audio</strong> tab.
+                    Optional external tool: Use the external video tool to convert media you own or are authorized to use into an audio MP3 file. Once downloaded, you can upload it directly into this room using the <strong>Upload Audio</strong> tab.
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                   <a
-                    href="https://melamrahul.github.io/yt-ai/"
+                    href="https://ytmp3.nz/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn"
@@ -707,10 +707,13 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({
                 >
                   <strong style={{ color: 'var(--text-secondary)' }}>How it works:</strong>
                   <ol style={{ margin: '0.4rem 0 0 1.25rem', padding: 0 }}>
-                    <li>Click <strong>Open Video Tool</strong> to launch the converter in a new tab.</li>
-                    <li>Convert your desired YouTube video to MP3 and save it to your device.</li>
+                    <li>Click <strong>Open Video Tool</strong> to launch the optional converter in a new tab.</li>
+                    <li>Convert only media you own or are authorized to use to MP3 and save it to your device.</li>
                     <li>Switch back to TuneGuessr and open the <strong>Upload Audio</strong> tab to add the track to this room!</li>
                   </ol>
+                  <p style={{ margin: '0.6rem 0 0', color: '#fca5a5', fontSize: '0.75rem' }}>
+                    Reminder: This external tool is optional. Please process only media you own or have permission to use.
+                  </p>
                 </div>
               </div>
             </div>

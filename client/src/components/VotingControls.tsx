@@ -22,8 +22,8 @@ export const VotingControls: React.FC = () => {
   const isMySong = Boolean(gameState?.is_my_song);
   const hasVoted = Boolean(gameState?.has_voted);
   const votesCount = gameState?.votes_submitted_count || 0;
-  const totalEligible = gameState?.total_eligible_voters || players.length - 1;
   const isGuessMode = gameState?.game_mode === 'guess_song';
+  const totalEligible = gameState?.total_eligible_voters ?? (isGuessMode ? Math.max(0, players.length - 1) : players.length);
 
   // Countdown timer for voting/guessing
   useEffect(() => {
@@ -41,7 +41,7 @@ export const VotingControls: React.FC = () => {
   }, [gameState?.phase_ends_at]);
 
   const handleVoteSubmit = (targetPlayerId: string) => {
-    if (hasVoted || isMySong) return;
+    if (hasVoted) return;
     setSelectedPlayerId(targetPlayerId);
     submitVote(targetPlayerId);
   };
@@ -95,8 +95,8 @@ export const VotingControls: React.FC = () => {
         </div>
       </div>
 
-      {/* Special Uploader Notice: Uploader cannot vote or guess on their own song! */}
-      {isMySong ? (
+      {/* In Guess the Song mode only, the uploader already knows title/artist and cannot guess */}
+      {isGuessMode && isMySong ? (
         <div
           style={{
             padding: '1.75rem',
@@ -303,7 +303,7 @@ export const VotingControls: React.FC = () => {
                   key={p.id}
                   type="button"
                   onClick={() => handleVoteSubmit(p.id)}
-                  disabled={hasVoted || isSelf}
+                  disabled={hasVoted}
                   className={`btn ${selectedPlayerId === p.id ? 'btn-primary' : 'btn-secondary'}`}
                   style={{
                     padding: '0.85rem 1rem',
@@ -311,8 +311,7 @@ export const VotingControls: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     borderRadius: 'var(--radius-md)',
-                    border: selectedPlayerId === p.id ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
-                    opacity: isSelf ? 0.35 : 1
+                    border: selectedPlayerId === p.id ? '1px solid var(--primary)' : '1px solid var(--border-subtle)'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
@@ -339,7 +338,7 @@ export const VotingControls: React.FC = () => {
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Click any friend to cast your vote (1 point if correct).
+                Click any player to cast your vote (1 point if correct).
               </span>
               <span style={{ fontSize: '0.8rem', color: 'var(--cyan)', fontWeight: 600 }}>
                 {votesCount} / {totalEligible} submissions recorded
